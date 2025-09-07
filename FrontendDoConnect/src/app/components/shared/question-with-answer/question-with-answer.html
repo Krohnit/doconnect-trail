@@ -1,0 +1,106 @@
+<!-- MENU -->
+<div class="overlay" *ngIf="isMenuOpen" (click)="closeMenu()"></div>
+
+<div *ngIf="role === 'Admin'">
+  <app-admin-nav [isOpen]="isMenuOpen" (closeMenu)="closeMenu()"></app-admin-nav>
+</div>
+<div *ngIf="role === 'User'">
+  <app-user-nav [isOpen]="isMenuOpen" (closeMenu)="closeMenu()"></app-user-nav>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button *ngIf="!isMenuOpen" (click)="toggleMenu()" class="menu-btn">☰</button>
+  <h4>DoConnect </h4>
+</div>
+
+<h2 class="main-heading">All Approved Questions with Answers</h2>
+
+<!-- Search and Filter -->
+<div class="search-container">
+  <div class="search-controls">
+    <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="onSearchChange()"
+      placeholder="Search questions..." />
+    
+    <select [(ngModel)]="selectedTopic" (ngModelChange)="onTopicChange()">
+      <option value="">All Topics</option>
+      <option *ngFor="let topic of topics" [value]="topic">{{topic}}</option>
+    </select>
+  </div>
+</div>
+
+<!-- QUESTIONS LIST -->
+<div class="questions-container">
+  <div *ngFor="let question of questionsWithAnswers" class="question-card">
+
+    <!-- Header -->
+    <div class="question-header">
+      <div>
+        <div class="title">{{ question.title }}</div>
+        <div class="asked-by">Asked by: {{ question.username }}</div>
+        <div class="topic">Topic: {{ question.topic }}</div>
+        <div class="question-stats">
+          <span class="stat">👁️ {{ question.viewCount }} views</span>
+          <span class="stat">👍 {{ question.likeCount }} likes</span>
+          <span class="stat">💬 {{ question.answerCount }} answers</span>
+          <span class="stat">📅 {{ question.createdDate | date:'short' }}</span>
+        </div>
+      </div>
+      <div class="image-section" *ngIf="question.imagePaths && question.imagePaths.length > 0">
+        <p>Question Images:</p>
+        <img *ngFor="let imagePath of question.imagePaths"
+          [src]="'http://localhost:5122/uploads/' + imagePath"
+          alt="Question Image" class="thumbnail" (click)="showLargeImage(imagePath)" />
+      </div>
+    </div>
+
+    <!-- Question Text -->
+    <div class="question-text">
+      {{ question.content }}
+    </div>
+
+    <!-- Actions -->
+    <div class="question-actions">
+      <button class="like-btn" (click)="likeQuestion(question.questionId)" 
+              [class.liked]="question.isLikedByCurrentUser">
+        👍 {{ question.likeCount }}
+      </button>
+      <button (click)="toggleAnswers(question.questionId)" class="toggle-btn">
+        {{ question.showAnswers ? 'Hide Answers' : 'Show Answers' }} ({{ question.answerCount }})
+      </button>
+    </div>
+
+    <!-- Answers -->
+    <div *ngIf="question.showAnswers" class="answers">
+      <h4>Answers ({{ question.answers?.length || 0 }}):</h4>
+      <div *ngIf="question.answers?.length === 0" class="no-answers">
+        <p>No answers yet. Be the first to answer!</p>
+      </div>
+      <div *ngFor="let answer of question.answers" class="answer-block">
+        <div class="answer-content">
+          <p><strong>{{ answer.content }}</strong></p>
+          <div class="answer-meta">
+            <span>Answered by: {{ answer.username }}</span>
+            <span>📅 {{ answer.createdDate | date:'short' }}</span>
+            <span>👍 {{ answer.likeCount }} likes</span>
+          </div>
+        </div>
+        <div class="image-section" *ngIf="answer.imagePaths && answer.imagePaths.length > 0">
+          <p>Answer Images:</p>
+          <img *ngFor="let imagePath of answer.imagePaths"
+            [src]="'http://localhost:5122/uploads/' + imagePath"
+            alt="Answer Image" class="thumbnail" (click)="showLargeImage(imagePath)" />
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- IMAGE MODAL -->
+<div *ngIf="selectedImage" class="modal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <span class="close-btn" (click)="closeModal()">×</span>
+    <img [src]="isBackendImage ? selectedImage : selectedImage" alt="Large Image" class="large-image" />
+  </div>
+</div>

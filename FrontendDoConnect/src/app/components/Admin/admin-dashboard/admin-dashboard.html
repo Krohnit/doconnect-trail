@@ -1,0 +1,71 @@
+<div class="overlay" *ngIf="isMenuOpen" (click)="closeMenu()"></div>
+<app-admin-nav [isOpen]="isMenuOpen" (closeMenu)="closeMenu()"></app-admin-nav>
+
+<div class="topbar">
+  <button *ngIf="!isMenuOpen" (click)="toggleMenu()" class="menu-btn">☰</button>
+  <h4>DoConnect</h4>
+</div>
+
+<h1 class="dashboard-title">DoConnect - Admin Dashboard</h1>
+
+<div class="dashboard-container">
+  <!-- Info Card -->
+  <div class="card">
+    <h2>My Info</h2>
+    <hr>
+
+
+    <div class="personalinfo">
+      <p><strong>Name:</strong> {{ userName }}</p>
+      <p><strong>Email:</strong> {{ email }}</p>
+    </div>
+    <p class="rolecenter"><strong>Role:</strong> {{ role }}</p>
+
+    <div class="task">
+      <p class="taskfield" routerLink="/question/status" id="count1">Pending Questions: {{stats?.pendingQuestions || 0}}
+      </p>
+      <p class="taskfield" routerLink="/question/rejected" id="count2">Rejected Questions:
+        {{stats?.rejectedQuestions || 0}}
+      </p>
+      <p class="taskfield" routerLink="/answer/status" id="count3">Pending Answers: {{stats?.pendingAnswers || 0}}</p>
+      <p class="taskfield" routerLink="/answer/reject" id="count4">Rejected Answers: {{stats?.rejectedAnswers || 0}}</p>
+    </div>
+
+    <!-- Additional Stats -->
+    <div class="additional-stats">
+      <h3>System Overview</h3>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-label">Total Questions:</span>
+          <span class="stat-value">{{stats?.totalQuestions || 0}}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Total Answers:</span>
+          <span class="stat-value">{{stats?.totalAnswers || 0}}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Total Users:</span>
+          <span class="stat-value">{{stats?.totalUsers || 0}}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Active Users:</span>
+          <span class="stat-value">{{stats?.activeUsers || 0}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="notifications-section" *ngIf="notifications.length > 0">
+      <h3>Recent Notifications</h3>
+      <div class="notifications-list">
+        <div class="notification-item" *ngFor="let notification of notifications.slice(0, 5)">
+          <div class="notification-content">
+            <span class="notification-type">{{notification.type}}</span>
+            <span class="notification-message">{{notification.message}}</span>
+            <span class="notification-time">{{notification.createdDate | date:'short'}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

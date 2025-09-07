@@ -1,0 +1,79 @@
+<!-- MENU -->
+<div class="overlay" *ngIf="isMenuOpen" (click)="closeMenu()"></div>
+<app-user-nav [isOpen]="isMenuOpen" (closeMenu)="closeMenu()"></app-user-nav>
+<!-- TOPBAR -->
+<div class="topbar">
+  <button *ngIf="!isMenuOpen" (click)="toggleMenu()" class="menu-btn">☰</button>
+  <h4>DoConnect - User</h4>
+</div>
+
+<h1>User Dashboard</h1>
+
+<!-- CONTAINER -->
+<div class="containermain">
+
+  <!-- LEFT CARD - USER INFO -->
+  <div class="info-card">
+    <h2>My Info</h2>
+    <hr />
+    <div class="personalinfo">
+      <p><strong>Name:</strong> {{ userName }}</p>
+      <p><strong>Email:</strong> {{ email }}</p>
+    </div>
+    <p class="rolecenter"><strong>Role:</strong> {{ role }}</p>
+    <div class="approveBtn">
+      <button class="approve" routerLink="/question/approved">Approved Questions</button>
+      <button class="allQWA" routerLink="/question_with_answer">All Question With Answer</button>
+    </div>
+  </div>
+
+  <!-- RIGHT CARD - ASK FORM -->
+  <div class="form-card">
+    <h2>Ask Question </h2>
+
+    <form [formGroup]="askForm" (ngSubmit)="onSubmit()" enctype="multipart/form-data">
+
+      <!-- Title Field -->
+      <div class="form-group">
+        <label for="title">Title:</label>
+        <input id="title" formControlName="title" class="form-control" />
+        <small class="error" *ngIf="askForm.get('title')?.touched && askForm.get('title')?.invalid">
+          Title is required.
+        </small>
+      </div>
+
+      <!-- Topic Field -->
+      <div class="form-group">
+        <label for="topic">Topic:</label>
+        <input id="topic" formControlName="topic" class="form-control" placeholder="e.g., Programming, Technology, etc." />
+        <small class="error" *ngIf="askForm.get('topic')?.touched && askForm.get('topic')?.invalid">
+          Topic is required.
+        </small>
+      </div>
+
+      <!-- Question Text Field -->
+      <div class="form-group">
+        <label for="content">Question:</label>
+        <textarea id="content" formControlName="content" rows="4" class="form-control"></textarea>
+        <small class="error" *ngIf="askForm.get('content')?.touched && askForm.get('content')?.invalid">
+          Question description is required.
+        </small>
+      </div>
+
+      <!-- File Input -->
+      <div class="form-group">
+        <label>Upload Images (Optional)</label>
+        <input type="file" (change)="onFileSelected($event)" accept="image/*" multiple class="form-control" />
+        <small class="help-text">You can select multiple images</small>
+      </div>
+
+      <!-- Submit -->
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="askForm.invalid">Submit</button>
+      </div>
+
+    </form>
+    <p *ngIf="message" class="alert alert-info mt-3">{{ message }}</p>
+
+  </div>
+</div>

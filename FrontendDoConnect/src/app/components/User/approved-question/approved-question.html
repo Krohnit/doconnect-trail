@@ -1,0 +1,93 @@
+<!-- MENU -->
+<div class="overlay" *ngIf="isMenuOpen" (click)="closeMenu()"></div>
+<app-user-nav [isOpen]="isMenuOpen" (closeMenu)="closeMenu()"></app-user-nav>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button *ngIf="!isMenuOpen" (click)="toggleMenu()" class="menu-btn">☰</button>
+  <h4>DoConnect - User</h4>
+</div>
+
+<div class="search-container">
+  <div class="search-controls">
+    <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="onSearchChange()"
+      placeholder="Search approved questions..." />
+    
+    <select [(ngModel)]="selectedTopic" (ngModelChange)="onTopicChange()">
+      <option value="">All Topics</option>
+      <option *ngFor="let topic of topics" [value]="topic">{{topic}}</option>
+    </select>
+  </div>
+  <p class="notfound">{{Notfound}}</p>
+</div>
+
+<h1 class="page-title">
+  Approved Questions
+</h1>
+
+<!-- ✅ Questions List -->
+<div *ngFor="let question of approvedQ" class="question-card">
+  <div class="flx">
+    <div>
+      <p><strong>Asked By:</strong> {{ question.username }}</p>
+      <p><strong>Topic:</strong> {{ question.topic }}</p>
+      <h3>{{ question.title }}</h3>
+      <p>{{ question.content }}</p>
+      <div class="question-stats">
+        <span class="stat">👁️ {{ question.viewCount }} views</span>
+        <span class="stat">👍 {{ question.likeCount }} likes</span>
+        <span class="stat">💬 {{ question.answerCount }} answers</span>
+        <span class="stat">📅 {{ question.createdDate | date:'short' }}</span>
+      </div>
+    </div>
+
+    <!-- Images -->
+    <div class="imagediv" *ngIf="question.imagePaths && question.imagePaths.length > 0">
+      <img *ngFor="let imagePath of question.imagePaths" 
+           [src]="'http://localhost:5122/uploads/' + imagePath"
+           alt="Question Image" 
+           (click)="showLargeImage(imagePath)"
+           class="question-image">
+    </div>
+  </div>
+
+  <div class="question-actions">
+    <button class="like-btn" (click)="likeQuestion(question.questionId)" 
+            [class.liked]="question.isLikedByCurrentUser">
+      👍 {{ question.likeCount }}
+    </button>
+    <button class="answer-btn" (click)="giveAnswer(question.questionId)">
+      Give Answer
+    </button>
+  </div>
+
+  <!-- ✅ Embedded Answer Form -->
+  <div *ngIf="activeAnswerFormId === question.questionId" class="answer-form-wrapper">
+    <h2 class="section-title">Add Answer</h2>
+
+    <form [formGroup]="addAnswer" (ngSubmit)="onSubmit(question.questionId)" class="answer-form">
+      <label for="content">Your Answer:</label>
+      <textarea id="content" formControlName="content" rows="5" placeholder="Type your answer..."
+        required></textarea>
+
+      <div class="form-group">
+        <label for="file">Upload Images (Optional):</label>
+        <input type="file" (change)="onFileSelected($event)" accept="image/*" multiple />
+        <small class="help-text">You can select multiple images</small>
+      </div>
+
+      <div *ngIf="message" class="form-message">{{ message }}</div>
+
+      <button type="submit" [disabled]="addAnswer.invalid">Submit Answer</button>
+    </form>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div *ngIf="selectedImage" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" (click)="closeModal()">×</span>
+    <img [src]="'http://localhost:5122/uploads/' + selectedImage" alt="Enlarged Image" class="large-image">
+  </div>
+</div>
